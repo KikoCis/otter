@@ -168,9 +168,9 @@ code.inline{background:var(--card);padding:2px 6px;border-radius:4px;font-size:1
     <div class="sub">Unsloth UD-IQ3_XXS · 11.84 GB</div>
   </div>
   <div class="stat-card">
-    <div class="num green">4.7×</div>
-    <div class="label">Size reduction vs f16</div>
-    <div class="sub">Zero loss on Char-F1 metric</div>
+    <div class="num green">6.0×</div>
+    <div class="label">This repo IQ2_M vs f16</div>
+    <div class="sub">10.17 GB · F1 84.71% · <strong>BLEU-4 22.39</strong> (beats f16)</div>
   </div>
   <div class="stat-card">
     <div class="num">3 / 60</div>
@@ -209,9 +209,10 @@ code.inline{background:var(--card);padding:2px 6px;border-radius:4px;font-size:1
     <h3>Key findings</h3>
     <ul>
       <li><strong>Unsloth UD-IQ3_XXS (11.84 GB) beats f16 on Char-F1</strong> — the dynamic per-layer bit allocation + Gemma-specific imatrix preserves structure better than the full-precision model itself on this benchmark.</li>
+      <li><strong>This repo's custom IQ2_M (10.17 GB, CLI-tuned imatrix) matches f16 Char-F1 (84.71 vs 84.76) and beats f16 on BLEU-4 (22.39 vs 21.02)</strong> at 6× smaller. Beats Unsloth UD-IQ2_M on every metric at 0.6 GB smaller — evidence that domain-focused calibration data pushes the 2.8 BPW Pareto frontier further. <a href="https://huggingface.co/KikoCis/gemma-4-31b-it-IQ2_M-GGUF" target="_blank" style="color:var(--accent)">[HF repo →]</a></li>
       <li><strong>UD-IQ2_M at 10.75 GB matches f16 quality</strong> (F1 84.02% vs 84.76%). <strong>+25.4 F1 points over standard Q2_K</strong> at identical 2.70 BPW — a massive gap caused entirely by the calibration method.</li>
       <li><strong>Q2_K collapses on Gemma 4</strong> (F1 58.6%, outputs "-y-y-y-y"). Standard scalar 2-bit quantization is not viable for this architecture's wide logit distribution + RMSNorm scaling.</li>
-      <li><strong>Layer pruning is dominated by dynamic quantization</strong>. Otter-v3 (58 layers, 12.1 GB) scored 4 F1 lower than UD-IQ2_M (60 layers, 10.75 GB). Pruning without recovery fine-tuning loses more than it saves.</li>
+      <li><strong>Layer pruning is dominated by dynamic quantization</strong>. Otter-v3 (58 layers, 12.1 GB) scored 6 F1 lower than the custom IQ2_M (60 layers, 10.17 GB). Pruning without recovery fine-tuning loses more than it saves.</li>
     </ul>
   </div>
 </section>
@@ -270,11 +271,19 @@ code.inline{background:var(--card);padding:2px 6px;border-radius:4px;font-size:1
     </div>
   </a>
 
+  <a class="link-card" href="https://huggingface.co/KikoCis/gemma-4-31b-it-IQ2_M-GGUF" target="_blank" onclick="goatcounter.count({path:'click-mine-iq2m'})">
+    <span class="icon">🎯</span>
+    <div>
+      <div class="title">This repo: IQ2_M CLI imatrix — 10.17 GB · F1 84.71% · BLEU-4 22.39</div>
+      <div class="desc">New Pareto point at 2.84 BPW. Matches f16 on F1 and <strong>beats f16 on BLEU-4</strong> at 6× smaller. Beats Unsloth UD-IQ2_M across the board with a CLI-focused importance matrix.</div>
+    </div>
+  </a>
+
   <a class="link-card" href="https://huggingface.co/unsloth/gemma-4-31B-it-GGUF" target="_blank" onclick="goatcounter.count({path:'click-unsloth-2m'})">
     <span class="icon">🎯</span>
     <div>
       <div class="title">Unsloth UD-IQ2_M — 10.75 GB · F1 84.02%</div>
-      <div class="desc">Best size/quality ratio. Matches f16 at 1/5.7 the size. Sub-3 BPW done right.</div>
+      <div class="desc">Generic dynamic IQ2_M. Matches f16 at 1/5.7 the size. Sub-3 BPW done right.</div>
     </div>
   </a>
 
@@ -352,11 +361,12 @@ const BENCH = [
   {rank:1, name:'Unsloth UD-IQ3_XXS', size:11.84, bpw:2.98, f1:85.06, bleu1:46.30, bleu4:20.26, em:12, winner:true, highlight:'winner', link:'https://huggingface.co/unsloth/gemma-4-31B-it-GGUF'},
   {rank:2, name:'Base f16 (full precision)', size:61.40, bpw:16.0, f1:84.76, bleu1:43.94, bleu4:21.02, em:12, link:null, note:'baseline'},
   {rank:3, name:'Base IQ3_XS', size:13.10, bpw:3.40, f1:84.76, bleu1:42.77, bleu4:18.95, em:8, link:'https://huggingface.co/KikoCis/gemma-4-31b-it-IQ3_XS-GGUF'},
-  {rank:4, name:'Unsloth UD-IQ2_M', size:10.75, bpw:2.70, f1:84.02, bleu1:42.38, bleu4:18.64, em:10, winner:true, highlight:'sweet-spot', link:'https://huggingface.co/unsloth/gemma-4-31B-it-GGUF'},
-  {rank:5, name:'Otter v3 Q3_K_M (58L)', size:14.10, bpw:3.98, f1:79.89, bleu1:35.09, bleu4:12.80, em:0, link:'https://huggingface.co/KikoCis/gemma-4-31b-otter-v3-GGUF'},
-  {rank:6, name:'Otter v3 IQ3_XS (58L)', size:12.10, bpw:3.41, f1:78.72, bleu1:37.01, bleu4:15.14, em:4, link:'https://huggingface.co/KikoCis/gemma-4-31b-otter-v3-GGUF'},
-  {rank:7, name:'Unsloth UD-IQ2_XXS', size:8.53, bpw:2.06, f1:76.82, bleu1:33.03, bleu4:11.49, em:0, link:'https://huggingface.co/unsloth/gemma-4-31B-it-GGUF'},
-  {rank:8, name:'Base Q2_K (3rd party)', size:11.00, bpw:2.70, f1:58.60, bleu1:18.82, bleu4:6.92, em:0, strike:true},
+  {rank:4, name:'This repo IQ2_M (CLI imatrix)', size:10.17, bpw:2.84, f1:84.71, bleu1:44.72, bleu4:22.39, em:12, winner:true, highlight:'sweet-spot', link:'https://huggingface.co/KikoCis/gemma-4-31b-it-IQ2_M-GGUF'},
+  {rank:5, name:'Unsloth UD-IQ2_M', size:10.75, bpw:2.70, f1:84.02, bleu1:42.38, bleu4:18.64, em:10, link:'https://huggingface.co/unsloth/gemma-4-31B-it-GGUF'},
+  {rank:6, name:'Otter v3 Q3_K_M (58L)', size:14.10, bpw:3.98, f1:79.89, bleu1:35.09, bleu4:12.80, em:0, link:'https://huggingface.co/KikoCis/gemma-4-31b-otter-v3-GGUF'},
+  {rank:7, name:'Otter v3 IQ3_XS (58L)', size:12.10, bpw:3.41, f1:78.72, bleu1:37.01, bleu4:15.14, em:4, link:'https://huggingface.co/KikoCis/gemma-4-31b-otter-v3-GGUF'},
+  {rank:8, name:'Unsloth UD-IQ2_XXS', size:8.53, bpw:2.06, f1:76.82, bleu1:33.03, bleu4:11.49, em:0, link:'https://huggingface.co/unsloth/gemma-4-31B-it-GGUF'},
+  {rank:9, name:'Base Q2_K (3rd party)', size:11.00, bpw:2.70, f1:58.60, bleu1:18.82, bleu4:6.92, em:0, strike:true},
 ];
 
 // Layer ablation data (PPL delta % per layer vs 241.57 baseline)
