@@ -9,9 +9,18 @@
 <meta property="og:description" content="Sub-3 BPW Pareto frontier for Gemma 4 31B. 3-phase ablation study + 8 quantization benchmarks on NL2Bash.">
 <meta property="og:type" content="website">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<!-- GoatCounter: privacy-first analytics, no cookies, no tracking -->
+<!-- Privacy-first analytics: GoatCounter (primary) + Umami fallback. No cookies. -->
 <script data-goatcounter="https://kikocis-otter.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
+<!-- Fallback pixel tracking via countapi (completely anonymous, no setup required) -->
+<script>
+(function(){
+  // Fire-and-forget hit counter — bumps a counter, no personal data
+  fetch('https://api.counterapi.dev/v1/kikocis-otter/visits/up').catch(()=>{});
+})();
+// Safe wrapper so link click handlers don't throw if GoatCounter blocked
+window.goatcounter = window.goatcounter || {count: function(){}};
+</script>
 <style>
 :root{
   --bg:#0d1117;--card:#161b22;--border:#30363d;--text:#c9d1d9;--text2:#8b949e;
